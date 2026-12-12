@@ -1,0 +1,22 @@
+# Build & Release artifacts
+build/
+dist/
+out/
+.vs/
+*.user
+*.suo
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.asi
+*.exe
+
+# Runtime config, progress & online tile cache
+*.ini
+progress.json
+assets/tiles/cache/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
