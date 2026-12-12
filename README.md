@@ -30,7 +30,7 @@ This repository provides **two independent `.asi` editions** that share the exac
 ## Data Sources & Credits / 数据来源与致谢
 
 - **MapGenie GTA VI Leonida Interactive Map** (`https://mapgenie.io/grand-theft-auto-6/maps/leonida`, `mapId=1100`): English collectibles, POIs, regions (4,256 markers, 149 categories, 112 regions), official icon sprite atlas, and Day/Night map tiles.
-- **Gamersky GTA VI Interactive Map / 游民星空 GTA6 全收集互动地图** (`https://www.gamersky.com/tools/map/gta6/`, `gameMapId=261`): Chinese collectibles, POIs, walkthrough notes, and icons (4,652 markers, 109 categories, 36 regions).
+- **Gamersky GTA VI Interactive Ma(`https://www.gamersky.com/tools/map/gta6/`, `gameMapId=261`): Chinese collectibles, POIs, walkthrough notes, and icons (4,652 markers, 109 categories, 36 regions).
 - **Coordinate Calibration & Ecosystem**: World-to-tile affine calibration derived from 99 landmark pairs referenced from the `Kerosene` community location list (`median residual < 9 m` across Leonida); built for `ViceHook.dll` and tested on `LarpCity` (`larp-v1.3.1-rc4` / `larp-amd`).
 - All map data, icons, and artwork belong to their respective owners (MapGenie, Gamersky, Rockstar Games). To refresh map data yourself, run `python scripts/sync_map_data.py`.
 
