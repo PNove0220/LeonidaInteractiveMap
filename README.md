@@ -7,6 +7,8 @@
 
 An in-game interactive collectibles & POI map overlay `.asi` plugin for **GTA VI PC ports** (`LarpCity` / `larp` + `ViceHook.dll`), combining **MapGenie (English)** and **Gamersky (Chinese)** datasets (~8,900+ markers), with **live English / 简体中文 UI switching**, collection progress tracking, search, walkthrough cards, and safe ground-probed teleportation.
 
+![Native World Map Direct Overlay Screenshot](docs/screenshots/native_overlay.png)
+
 ---
 
 ## Two Editions Included / 两个版本的区别
