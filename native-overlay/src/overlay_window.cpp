@@ -460,6 +460,12 @@ LRESULT OverlayWindow::wndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam
             }
             break;
         case WM_MOUSEWHEEL:
+            if (!m_state.menuOpen && m_state.nativeMap.active &&
+                m_gameHwnd && m_gameHwnd != hwnd && IsWindow(m_gameHwnd)) {
+                // Preserve the wheel delta and screen coordinates for the game map.
+                PostMessageW(m_gameHwnd, WM_MOUSEWHEEL, wParam, lParam);
+                return 0;
+            }
             if (m_state.menuOpen) {
                 POINT pt{GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};
                 ScreenToClient(hwnd, &pt);
