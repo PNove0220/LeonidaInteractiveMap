@@ -273,10 +273,72 @@ void Dataset::queryRect(double minTx, double minTy, double maxTx, double maxTy, 
 
 bool MapDataStore::loadAll(const std::filesystem::path& baseDir) {
     progressPath = baseDir / "progress.json";
+    m_filtersPath = baseDir / "filters.txt";
     progress.load(progressPath);
     bool ok1 = gamersky.loadFromJson(baseDir / "data" / "gamersky.json", MapSource::Gamersky, progress);
     bool ok2 = mapgenie.loadFromJson(baseDir / "data" / "mapgenie.json", MapSource::MapGenie, progress);
+    loadFilters();
     return ok1 || ok2;
+}
+
+void MapDataStore::loadFilters() {
+    m_gamerskyFilters.clear();
+    m_mapgenieFilters.clear();
+    m_gamerskyFiltersKnown = false;
+    m_mapgenieFiltersKnown = false;
+    std::ifstream f(m_filtersPath);
+    std::string line;
+    if (!std::getline(f, line) || line != "Leonida filters v1") return;
+    while (std::getline(f, line)) {
+        std::istringstream row(line);
+        std::string source;
+        int id;
+        if (!(row >> source)) continue;
+        if (source == "gs") {
+            m_gamerskyFiltersKnown = true;
+            if (row >> id) m_gamerskyFilters.insert(id);
+        } else if (source == "mg") {
+            m_mapgenieFiltersKnown = true;
+            if (row >> id) m_mapgenieFilters.insert(id);
+        }
+    }
+    auto restore = [](Dataset& ds, const std::unordered_set<int>& ids) {
+        if (!ds.loaded) return;
+        for (auto& category : ds.categories) category.enabled = ids.count(category.id) != 0;
+    };
+    if (m_gamerskyFiltersKnown) restore(gamersky, m_gamerskyFilters);
+    if (m_mapgenieFiltersKnown) restore(mapgenie, m_mapgenieFilters);
+}
+
+void MapDataStore::saveFilters() {
+    std::lock_guard<std::mutex> lock(m_saveMtx);
+    if (m_filtersPath.empty()) return;
+    auto collect = [](const Dataset& ds, std::unordered_set<int>& ids) {
+        if (!ds.loaded) return;
+        ids.clear();
+        for (const auto& category : ds.categories) if (category.enabled) ids.insert(category.id);
+    };
+    collect(gamersky, m_gamerskyFilters);
+    collect(mapgenie, m_mapgenieFilters);
+    m_gamerskyFiltersKnown = m_gamerskyFiltersKnown || gamersky.loaded;
+    m_mapgenieFiltersKnown = m_mapgenieFiltersKnown || mapgenie.loaded;
+    auto tempPath = m_filtersPath;
+    tempPath += L".tmp";
+    std::ofstream f(tempPath, std::ios::trunc);
+    if (!f.is_open()) {
+        vh::log("Could not write filters: %s", tempPath.string().c_str());
+        return;
+    }
+    f << "Leonida filters v1\n";
+    if (m_gamerskyFiltersKnown) f << "gs\n";
+    for (int id : m_gamerskyFilters) f << "gs " << id << '\n';
+    if (m_mapgenieFiltersKnown) f << "mg\n";
+    for (int id : m_mapgenieFilters) f << "mg " << id << '\n';
+    f.close();
+    if (!f || !MoveFileExW(tempPath.c_str(), m_filtersPath.c_str(), MOVEFILE_REPLACE_EXISTING)) {
+        vh::log("Could not save filters: %s", m_filtersPath.string().c_str());
+        DeleteFileW(tempPath.c_str());
+    }
 }
 
 bool MapDataStore::toggleCollected(const MarkerRef& ref) {

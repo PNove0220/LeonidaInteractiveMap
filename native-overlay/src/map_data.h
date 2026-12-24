@@ -4,6 +4,7 @@
 #include <mutex>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 #include "config.h"
 
@@ -96,6 +97,7 @@ public:
     std::filesystem::path progressPath;
 
     bool loadAll(const std::filesystem::path& baseDir);
+    void saveFilters();
     bool toggleCollected(const MarkerRef& ref);
     bool isCollected(const MarkerRef& ref) const;
 
@@ -121,6 +123,12 @@ public:
 
 private:
     mutable std::mutex m_saveMtx;
+    std::filesystem::path m_filtersPath;
+    std::unordered_set<int> m_gamerskyFilters;
+    std::unordered_set<int> m_mapgenieFilters;
+    bool m_gamerskyFiltersKnown = false;
+    bool m_mapgenieFiltersKnown = false;
+    void loadFilters();
 };
 
 }  // namespace lmap

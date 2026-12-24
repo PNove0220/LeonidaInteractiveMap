@@ -133,16 +133,19 @@ void InputController::executeButton(OverlayAppState& st, SharedBridge& bridge, c
         case BTN_PRESET_CORE:
             st.data.gamersky.applyPresetCoreCollectibles();
             st.data.mapgenie.applyPresetCoreCollectibles();
+            st.data.saveFilters();
             st.showToast(tr(st, L"Preset applied: Core Collectibles", L"已应用预设: 核心收集点位"));
             break;
         case BTN_PRESET_ALL:
             st.data.gamersky.setAllCategories(true);
             st.data.mapgenie.setAllCategories(true);
+            st.data.saveFilters();
             st.showToast(tr(st, L"All marker categories enabled", L"已显示全部分类点位"));
             break;
         case BTN_PRESET_NONE:
             st.data.gamersky.setAllCategories(false);
             st.data.mapgenie.setAllCategories(false);
+            st.data.saveFilters();
             st.showToast(tr(st, L"All markers hidden", L"已清空全部点位显示"));
             break;
         case BTN_HIDE_COLLECTED:
@@ -284,18 +287,23 @@ void InputController::activateMenuRow(OverlayAppState& st, SharedBridge& bridge,
 
     if (row.kind == MenuListRow::Kind::Group) {
         auto& ds = st.data.datasetFor(row.source);
-        if (toggleGroupBox) ds.toggleGroup(row.groupIdx);
+        if (toggleGroupBox) {
+            ds.toggleGroup(row.groupIdx);
+            st.data.saveFilters();
+        }
         else ds.groups[row.groupIdx].expanded = !ds.groups[row.groupIdx].expanded;
     } else if (row.kind == MenuListRow::Kind::Category) {
         auto& ds = st.data.datasetFor(row.source);
         if (row.catIdx >= 0 && row.catIdx < static_cast<int>(ds.categories.size())) {
             ds.categories[row.catIdx].enabled = !ds.categories[row.catIdx].enabled;
+            st.data.saveFilters();
         }
     } else if (row.kind == MenuListRow::Kind::SearchResult) {
         if (const Marker* m = st.data.getMarker(row.markerRef)) {
             auto& ds = st.data.datasetFor(row.source);
             if (m->catIndex >= 0 && m->catIndex < static_cast<int>(ds.categories.size())) {
                 ds.categories[m->catIndex].enabled = true;
+                st.data.saveFilters();
             }
             st.pinnedMarker = row.markerRef;
             st.detailScroll = 0.0f;
